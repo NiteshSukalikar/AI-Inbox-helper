@@ -1,6 +1,9 @@
 import json
 import sys
 
+from pydantic import ValidationError
+from models.schemas import CandidateReply
+
 from pathlib import Path
 
 from config import API_KEY, MODEL, BASE_URL, VALID_INTENTS, MAX_INPUT_LENGTH, validate
@@ -40,7 +43,18 @@ payload = {
     ],
     "temperature": 0.1,
     "max_tokens": 256,
-    "response_format": {"type": "json_object"},
+    "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "candidate_reply",
+            "strict": True,
+            "schema": CandidateReply.model_json_schema()
+        }
+    },
+
+    "provider": {
+        "require_parameters": True
+    }
 }
 
 # Send the request to the OpenRouter API
@@ -85,29 +99,39 @@ if "error" in result:
 # --- Extract and validate the AI answer ---
 try:
     answer = result["choices"][0]["message"]["content"]
-except (KeyError, IndexError, TypeError):
+
+    validated_response = CandidateReply.model_validate_json(answer)
+
+    print("\nValidated Response:")
+    print(validated_response.model_dump_json(indent=4))
+
+    print("\nIntent:", validated_response.intent)
+    print("Reply:", validated_response.reply)
+
+
+except (KeyError, IndexError, TypeError, ValidationError):
     print("❌ Unexpected API response shape:")
     print(json.dumps(result, indent=2))
     sys.exit(1)
 
-try:
-    parsed = json.loads(answer)
-    intent = parsed["intent"]
-    reply = parsed["reply"]
-except (json.JSONDecodeError, KeyError, TypeError) as e:
-    print(f"⚠ Could not parse model output: {e}")
-    print("Raw output:", answer)
-    sys.exit(1)
+# try:
+#     parsed = json.loads(answer)
+#     intent = parsed["intent"]
+#     reply = parsed["reply"]
+# except (json.JSONDecodeError, KeyError, TypeError) as e:
+#     print(f"⚠ Could not parse model output: {e}")
+#     print("Raw output:", answer)
+#     sys.exit(1)
 
 # --- Validate intent ---
-if intent not in VALID_INTENTS:
-    print(f"⚠ WARNING: Model returned unknown intent: '{intent}'")
+# if intent not in VALID_INTENTS:
+#     print(f"⚠ WARNING: Model returned unknown intent: '{intent}'")
 
-# --- Display results ---
-print("\nModel:", result.get("model"))
-print(f"\nIntent: {intent}")
-print(f"Confidence: {parsed.get('confidence', 'N/A')}")
-print(f"\nDraft Reply:\n{reply}")
+# # --- Display results ---
+# print("\nModel:", result.get("model"))
+# print(f"\nIntent: {intent}")
+# print(f"Confidence: {parsed.get('confidence', 'N/A')}")
+# print(f"\nDraft Reply:\n{reply}")
 
-print("\nToken Usage:")
-print(json.dumps(result.get("usage", {}), indent=4))
+# print("\nToken Usage:")
+# print(json.dumps(result.get("usage", {}), indent=4))
