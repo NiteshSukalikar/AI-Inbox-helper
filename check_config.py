@@ -1,15 +1,8 @@
-import os
+from config import API_KEY, MODEL
 
-from dotenv import load_dotenv
-
-load_dotenv()
-
-api_key = os.getenv("OPENROUTER_API_KEY")
-model = os.getenv("LLM_MODEL")
-
-if api_key and model != "your_actual_api_key":
+if API_KEY and API_KEY != "your_api_key_here" and MODEL:
     print("Configuration is valid.")
 else:
     print("Configuration is invalid. Please check your .env file.")
 
-print('selected model:', model);    
+print("Selected model:", MODEL)
