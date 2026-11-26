@@ -20,14 +20,14 @@ class CandidateReply(BaseModel):
 
     @field_validator("reply")
     @classmethod
-    def Validate_Reply(cls, value:str) -> str:
+    def validate_reply(cls, value: str) -> str:
 
-        value = value.strip();
+        value = value.strip()
 
         if not value:
             raise ValueError("Reply cannot be empty")
 
-        if len(value.split()) > 50 :
+        if len(value.split()) >= 50:
             raise ValueError("Reply cannot exceed 50 words")
 
         return value

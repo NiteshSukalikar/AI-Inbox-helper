@@ -6,10 +6,14 @@ from models.schemas import CandidateReply
 
 from pathlib import Path
 
-from config import API_KEY, MODEL, BASE_URL, VALID_INTENTS, MAX_INPUT_LENGTH, validate
+from config import API_KEY, MODEL, BASE_URL, MAX_INPUT_LENGTH, validate
 
 # --- Lazy import: requests is heavy, validate config first ---
-validate()
+try:
+    validate()
+except ValueError as e:
+    print(f"❌ Configuration error: {e}")
+    sys.exit(1)
 
 import requests
 
@@ -109,29 +113,12 @@ try:
     print("Reply:", validated_response.reply)
 
 
-except (KeyError, IndexError, TypeError, ValidationError):
+except ValidationError as e:
+    print("❌ Model output failed schema validation:")
+    print(e)
+    sys.exit(1)
+
+except (KeyError, IndexError, TypeError):
     print("❌ Unexpected API response shape:")
     print(json.dumps(result, indent=2))
     sys.exit(1)
-
-# try:
-#     parsed = json.loads(answer)
-#     intent = parsed["intent"]
-#     reply = parsed["reply"]
-# except (json.JSONDecodeError, KeyError, TypeError) as e:
-#     print(f"⚠ Could not parse model output: {e}")
-#     print("Raw output:", answer)
-#     sys.exit(1)
-
-# --- Validate intent ---
-# if intent not in VALID_INTENTS:
-#     print(f"⚠ WARNING: Model returned unknown intent: '{intent}'")
-
-# # --- Display results ---
-# print("\nModel:", result.get("model"))
-# print(f"\nIntent: {intent}")
-# print(f"Confidence: {parsed.get('confidence', 'N/A')}")
-# print(f"\nDraft Reply:\n{reply}")
-
-# print("\nToken Usage:")
-# print(json.dumps(result.get("usage", {}), indent=4))
