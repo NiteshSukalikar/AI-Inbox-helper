@@ -29,6 +29,54 @@ Refactor the existing AI integration into reusable components to prepare the app
 - AI code review findings: [Record actual findings]
 - Improvements accepted or rejected: [Record decisions and reasons]
 
+## CSV Batch Processing and Intent Grouping
+
+### Objective
+
+Extend the AI Inbox Helper from single-message processing to multiple candidate messages using CSV input.
+
+### Implementation
+
+- Introduced Pandas for CSV data processing.
+- Created synthetic candidate messages.
+- Implemented reusable batch processing functionality.
+- Added CSV structure and duplicate identifier validation.
+- Reused the existing InboxService and LLMService.
+- Implemented individual record failure isolation.
+- Added intent-based grouping and processing summaries.
+- Created independent unit tests.
+
+### Engineering Decisions
+
+Selected sequential processing to keep the MVP simple and reduce request bursts against the free LLM API.
+
+Limited the batch size to 20 records to manage initial API usage.
+
+Reused existing AI services instead of duplicating integration logic.
+
+### Actual Observations
+
+- Total candidate messages tested: [Actual count]
+- Successfully processed: [Actual count]
+- Failed messages: [Actual count]
+- Unprocessed messages: [Actual count]
+- Correct intent classifications: [Actual count]
+- Unit tests passed: [Actual count]
+- Unit tests failed: [Actual count]
+- API errors encountered: [Actual observation]
+- Processing duration: [Actual duration]
+- AI code review findings: [Actual findings]
+
+### Key Learnings
+
+- Pandas DataFrames and CSV processing.
+- Sequential batch processing.
+- Data validation and failure isolation.
+- Service reuse and dependency injection.
+- Intent-based grouping.
+- Latency, throughput, and API quota considerations.
+
 ### Next Steps
 
-Implement CSV input validation, batch candidate message processing and intent-based grouping.
+Build a Streamlit user interface for CSV upload, batch processing, grouped results, and human review.
+
