@@ -1,37 +1,58 @@
-"""Shared configuration for the AI Inbox Helper project."""
 
 import os
 
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
 
-API_KEY = os.getenv("OPENROUTER_API_KEY")
-MODEL = os.getenv("LLM_MODEL")
-BASE_URL = os.getenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
-
-VALID_INTENTS = {
-    "application_status",
-    "interview_reschedule",
-    "interview_confirmation",
-    "salary_enquiry",
-    "job_information",
-    "withdrawal",
-    "urgent_followup",
-    "other",
-}
-
-MAX_INPUT_LENGTH = 2000
+load_dotenv(BASE_DIR / ".env")
 
 
-def validate():
-    """Raise ValueError if required environment variables are missing."""
-    missing = []
-    if not API_KEY:
-        missing.append("OPENROUTER_API_KEY")
-    if not MODEL:
-        missing.append("LLM_MODEL")
-    if missing:
-        raise ValueError(
-            f"Missing env vars: {', '.join(missing)}. Check your .env file."
-        )
+class Config:
+
+    API_KEY = os.getenv("OPENROUTER_API_KEY")
+
+    BASE_URL = os.getenv(
+        "LLM_BASE_URL",
+        "https://openrouter.ai/api/v1"
+    )
+
+    MODEL = os.getenv(
+        "LLM_MODEL",
+        "openrouter/free"
+    )
+
+    TIMEOUT = 60
+
+    TEMPERATURE = 0.1
+
+    PROMPT_PATH = (
+        BASE_DIR / "prompts" / "inbox_prompt.txt"
+    )
+
+    @classmethod
+    def validate(cls):
+
+        if not cls.API_KEY:
+            raise ValueError(
+                "OpenRouter API key is missing."
+            )
+
+        if cls.BASE_URL.rstrip("/") != "https://openrouter.ai/api/v1":
+            raise ValueError(
+                "Invalid OpenRouter base URL."
+            )
+
+        if (
+            cls.MODEL != "openrouter/free"
+            and not cls.MODEL.endswith(":free")
+        ):
+            raise ValueError(
+                "Only free LLM models are allowed."
+            )
+
+        if not cls.PROMPT_PATH.is_file():
+            raise ValueError(
+                "Inbox prompt file is missing."
+            )
